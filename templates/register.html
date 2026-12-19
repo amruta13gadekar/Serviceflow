@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | ServiceFlow</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            background: #f4f7fb;
+            font-family: Arial, sans-serif;
+            color: #202b3c;
+        }
+
+        .form-container {
+            max-width: 520px;
+            margin: 35px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            text-align: center;
+            color: #173d68;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            border: 1px solid #ccd4df;
+            border-radius: 7px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 13px;
+            border: none;
+            border-radius: 7px;
+            background: #173d68;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #247b91;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .login-link a {
+            color: #247b91;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .role-fields {
+            display: none;
+            margin-top: 20px;
+            padding-top: 10px;
+            border-top: 1px solid #e1e6ed;
+        }
+
+        .message {
+            text-align: center;
+            color: #247b91;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="form-container">
+
+    <h2>Create Your Account</h2>
+
+    {% set messages = get_flashed_messages() %}
+    {% if messages %}
+        <p class="message">{{ messages[-1] }}</p>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('register') }}">
+
+        <label>Register As</label>
+
+        <select name="role" id="role" required onchange="toggleFields()">
+            <option value="customer">Customer</option>
+            <option value="provider">Service Provider</option>
+        </select>
+
+        <label>Full Name</label>
+        <input type="text" name="name" required>
+
+        <label>Email</label>
+        <input type="email" name="email" required>
+
+        <label>Password</label>
+        <input type="password" name="password" required>
+
+        <div id="customerFields" class="role-fields">
+
+            <label>Phone Number</label>
+            <input type="tel" name="phone" id="customer_phone">
+
+            <label>Home Address</label>
+            <textarea name="address" id="customer_address" rows="3"></textarea>
+
+        </div>
+
+        <div id="providerFields" class="role-fields">
+
+            <label>Phone Number</label>
+            <input type="tel" name="provider_phone" id="provider_phone">
+
+            <label>Business Name</label>
+            <input type="text" name="business_name" id="business_name">
+
+            <label>Service Category</label>
+            <select name="service_category" id="service_category">
+                <option value="">Select Category</option>
+                <option>AC Repair</option>
+                <option>Refrigerator Repair</option>
+                <option>Washing Machine Repair</option>
+                <option>Laptop Repair</option>
+                <option>Plumbing</option>
+                <option>Electrical</option>
+            </select>
+
+            <label>Business Location</label>
+            <input type="text" name="location" id="location"
+                   placeholder="Enter your business location">
+
+        </div>
+
+        <button type="submit">Register</button>
+
+    </form>
+
+    <div class="login-link">
+        Already have an account?
+        <a href="{{ url_for('login') }}">Login</a>
+    </div>
+
+</div>
+
+<script>
+function toggleFields() {
+
+    const role = document.getElementById("role").value;
+
+    const customerFields = document.getElementById("customerFields");
+    const providerFields = document.getElementById("providerFields");
+
+    const customerPhone = document.getElementById("customer_phone");
+    const customerAddress = document.getElementById("customer_address");
+
+    const providerPhone = document.getElementById("provider_phone");
+    const businessName = document.getElementById("business_name");
+    const category = document.getElementById("service_category");
+    const location = document.getElementById("location");
+
+    if (role === "customer") {
+
+        customerFields.style.display = "block";
+        providerFields.style.display = "none";
+
+        customerPhone.disabled = false;
+        customerAddress.disabled = false;
+
+        providerPhone.disabled = true;
+        businessName.disabled = true;
+        category.disabled = true;
+        location.disabled = true;
+
+        customerPhone.required = true;
+        customerAddress.required = true;
+
+        providerPhone.required = false;
+        businessName.required = false;
+        category.required = false;
+        location.required = false;
+
+    } else {
+
+        customerFields.style.display = "none";
+        providerFields.style.display = "block";
+
+        customerPhone.disabled = true;
+        customerAddress.disabled = true;
+
+        providerPhone.disabled = false;
+        businessName.disabled = false;
+        category.disabled = false;
+        location.disabled = false;
+
+        customerPhone.required = false;
+        customerAddress.required = false;
+
+        providerPhone.required = true;
+        businessName.required = true;
+        category.required = true;
+        location.required = true;
+    }
+}
+
+toggleFields();
+</script>
+
+</body>
+</html>

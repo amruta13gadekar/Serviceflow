@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Invoice | ServiceFlow</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f7fb;
+            font-family: Arial, sans-serif;
+            color: #334155;
+        }
+
+        .navbar {
+            background: #172b4d;
+            color: white;
+            padding: 18px 7%;
+        }
+
+        .navbar h2 {
+            margin: 0;
+        }
+
+        .invoice-container {
+            max-width: 750px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .invoice-card {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+        }
+
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+
+        .invoice-header h1 {
+            color: #172b4d;
+            margin: 0;
+        }
+
+        .invoice-id {
+            color: #64748b;
+        }
+
+        .details p {
+            line-height: 1.8;
+            margin: 8px 0;
+        }
+
+        .amount-section {
+            background: #f1f5f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 25px;
+        }
+
+        .amount-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 12px 0;
+        }
+
+        .total {
+            border-top: 1px solid #cbd5e1;
+            padding-top: 15px;
+            font-size: 21px;
+            font-weight: bold;
+            color: #172b4d;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .actions a,
+        .actions button {
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .back-btn {
+            background: #2563eb;
+            color: white;
+        }
+
+        .print-btn {
+            background: #21865b;
+            color: white;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .navbar,
+            .actions {
+                display: none;
+            }
+
+            .invoice-container {
+                margin: 0;
+                max-width: 100%;
+            }
+
+            .invoice-card {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="navbar">
+        <h2>ServiceFlow</h2>
+    </div>
+
+    <div class="invoice-container">
+
+        <div class="invoice-card">
+
+            <div class="invoice-header">
+                <div>
+                    <h1>INVOICE</h1>
+                    <p>ServiceFlow Repair Services</p>
+                </div>
+
+                <div class="invoice-id">
+                    <strong>Invoice #{{ invoice.invoice_id }}</strong>
+                    <p>Request #{{ invoice.request_id }}</p>
+                </div>
+            </div>
+
+            <div class="details">
+
+                <h3>Customer Details</h3>
+
+                <p>
+                    <strong>Customer Name:</strong>
+                    {{ invoice.customer_name }}
+                </p>
+
+                <p>
+                    <strong>Service Category:</strong>
+                    {{ invoice.service_category }}
+                </p>
+
+                <p>
+                    <strong>Problem:</strong>
+                    {{ invoice.problem }}
+                </p>
+
+                <p>
+                    <strong>Service Address:</strong>
+                    {{ invoice.address }}
+                </p>
+
+                <p>
+                    <strong>Invoice Date:</strong>
+                    {{ invoice.invoice_date }}
+                </p>
+
+            </div>
+
+            <div class="amount-section">
+
+                <div class="amount-row">
+                    <span>Service Charge</span>
+                    <strong>₹{{ "%.2f"|format(invoice.service_charge) }}</strong>
+                </div>
+
+                <div class="amount-row total">
+                    <span>Total Amount</span>
+                    <span>₹{{ "%.2f"|format(invoice.total_amount) }}</span>
+                </div>
+
+            </div>
+
+            <div class="actions">
+
+                <a href="{{ url_for('customer_dashboard') }}" class="back-btn">
+                    Back to Dashboard
+                </a>
+
+                <button class="print-btn" onclick="window.print()">
+                    Print Invoice
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

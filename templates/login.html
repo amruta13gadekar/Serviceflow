@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ServiceFlow - Login</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #e8f0ff, #f5f8ff);
+            padding: 20px;
+        }
+
+        .form-container {
+            width: 100%;
+            max-width: 420px;
+            background: white;
+            padding: 40px 35px;
+            border-radius: 18px;
+            box-shadow: 0 10px 35px rgba(20, 55, 100, 0.12);
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 29px;
+            font-weight: bold;
+            color: #174ea6;
+            margin-bottom: 12px;
+        }
+
+        .logo span {
+            color: #2684ff;
+        }
+
+        h2 {
+            color: #172b4d;
+            font-size: 26px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .message {
+            color: #d93025;
+            background: #fff0ef;
+            padding: 10px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 17px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid #d8e0ed;
+            border-radius: 9px;
+            font-size: 15px;
+            outline: none;
+            background: #f9fbff;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: #2684ff;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(38, 132, 255, 0.12);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #1769d2;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #0d4fa8;
+            transform: translateY(-2px);
+        }
+
+        .register-link {
+            margin-top: 25px;
+            color: #718096;
+            font-size: 14px;
+        }
+
+        a {
+            color: #1769d2;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .home-link {
+            display: inline-block;
+            margin-top: 18px;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        @media (max-width: 480px) {
+            .form-container {
+                padding: 30px 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="form-container">
+
+    <div class="logo">Service<span>Flow</span></div>
+
+    <h2>Welcome Back!</h2>
+
+    <p class="subtitle">
+        Login to manage your services and bookings.
+    </p>
+
+    {% set messages = get_flashed_messages() %}
+    {% if messages %}
+        <p class="message">{{ messages[-1] }}</p>
+    {% endif %}
+
+    <form method="POST" autocomplete="off">
+
+        <input
+            type="email"
+            name="email"
+            placeholder="Email Address"
+            autocomplete="off"
+            required
+        >
+
+        <input
+            type="password"
+            name="password"
+            placeholder="Password"
+            autocomplete="new-password"
+            required
+        >
+
+        <button type="submit">Login</button>
+
+    </form>
+
+    <p class="register-link">
+        Don't have an account?
+        <a href="{{ url_for('register') }}">Register</a>
+    </p>
+
+    <a class="home-link" href="{{ url_for('home') }}">
+        ← Back to Home
+    </a>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard | ServiceFlow</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            background: #f4f7fb;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            background: #172b4d;
+            color: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar h2 {
+            margin: 0;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .dashboard {
+            max-width: 1100px;
+            margin: 10px auto;
+            padding: 0 20px;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h1 {
+            color: #172b4d;
+            margin-bottom: 8px;
+        }
+
+        .booking-banner {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .booking-banner h2 {
+            margin-top: 0;
+            color: #172b4d;
+        }
+
+        .book-btn {
+            background: #2563eb;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .summary-card h3 {
+            color: #64748b;
+            font-size: 15px;
+        }
+
+        .summary-card p {
+            font-size: 28px;
+            font-weight: bold;
+            color: #172b4d;
+            margin-bottom: 0;
+        }
+
+        .section-heading {
+            color: #172b4d;
+            margin-bottom: 20px;
+        }
+
+        .request-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .request-card h3 {
+            color: #172b4d;
+            margin-top: 0;
+        }
+
+        .request-card p {
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .view-invoice {
+            display: inline-block;
+            background: #21865b;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-top: 12px;
+            font-weight: 600;
+        }
+
+        .view-invoice:hover {
+            background: #176b47;
+        }
+
+        .invoice-pending {
+            color: #d97706;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        .empty-message {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            color: #64748b;
+        }
+
+        @media (max-width: 700px) {
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .booking-banner {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="navbar">
+        <h2>ServiceFlow</h2>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+
+    <div class="dashboard">
+
+        <div class="welcome">
+            <h1>Hello, {{ session['name'] }} 👋</h1>
+            <p>Manage your repair services from one place.</p>
+        </div>
+
+        <div class="booking-banner">
+            <div>
+                <h2>Need a repair service?</h2>
+                <p>Book a service and track your repair requests easily.</p>
+            </div>
+
+            <a href="{{ url_for('book_service') }}" class="book-btn">
+                Book a Service
+            </a>
+        </div>
+
+        <div class="summary-cards">
+
+            <div class="summary-card">
+                <h3>Total Requests</h3>
+                <p>{{ requests_list|length }}</p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Pending Requests</h3>
+                <p>
+                    {{ requests_list|selectattr('status', 'equalto', 'Pending')|list|length }}
+                </p>
+            </div>
+
+            <div class="summary-card">
+                <h3>Completed Requests</h3>
+                <p>
+                    {{ requests_list|selectattr('status', 'equalto', 'Completed')|list|length }}
+                </p>
+            </div>
+
+        </div>
+
+        <div class="section-heading">
+            <h2>My Service Requests</h2>
+            <p>Check the status of your repair bookings.</p>
+        </div>
+
+        {% if requests_list %}
+
+            {% for item in requests_list %}
+
+                <div class="request-card">
+
+                    <h3>{{ item.service_category }}</h3>
+
+                    <span class="status">
+                        {{ item.status }}
+                    </span>
+
+                    <p>
+                        <strong>Request ID:</strong>
+                        {{ item.request_id }}
+                    </p>
+
+                    <p>
+                        <strong>Problem:</strong>
+                        {{ item.problem }}
+                    </p>
+
+                    <p>
+                        <strong>Address:</strong>
+                        {{ item.address }}
+                    </p>
+
+                    <p>
+                        <strong>Preferred Date:</strong>
+                        {{ item.preferred_date }}
+                    </p>
+
+                    <!-- INVOICE SECTION -->
+
+                    {% if item.status == 'Completed' %}
+
+                        {% if item.invoice_id %}
+
+                            <a href="{{ url_for('view_invoice', request_id=item.request_id) }}"
+                               class="view-invoice">
+                                View Invoice
+                            </a>
+
+                        {% else %}
+
+                            <p class="invoice-pending">
+                                Service completed. Invoice is not generated yet.
+                            </p>
+
+                        {% endif %}
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-message">
+                <h3>No service requests yet.</h3>
+                <p>Click Book a Service to create your first repair request.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</body>
+</html>

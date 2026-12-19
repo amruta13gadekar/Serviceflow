@@ -1,0 +1,295 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Provider Dashboard | ServiceFlow</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f7fb;
+            font-family: Arial, sans-serif;
+            color: #202b3c;
+        }
+
+        .navbar {
+            background: #142d4e;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .dashboard {
+            max-width: 1100px;
+            margin: 10px auto;
+            padding: 0 20px;
+        }
+
+        .welcome {
+            margin-bottom: 30px;
+        }
+
+        .welcome h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: #718096;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 22px;
+            border-radius: 13px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .summary-card p {
+            color: #718096;
+            margin-bottom: 8px;
+        }
+
+        .summary-card h2 {
+            margin: 0;
+            color: #173d68;
+            font-size: 28px;
+        }
+
+        .request-card {
+            background: white;
+            padding: 23px;
+            border-radius: 13px;
+            margin: 18px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-left: 5px solid #247b91;
+        }
+
+        .request-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .request-card h3 {
+            margin: 0;
+        }
+
+        .details {
+            color: #66758a;
+            line-height: 1.9;
+            margin-top: 15px;
+        }
+
+        .status {
+            background: #fff2d5;
+            color: #996600;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .actions {
+            margin-top: 18px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .actions a {
+            padding: 10px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .accept {
+            background: #21865b;
+        }
+
+        .reject {
+            background: #d9534f;
+        }
+
+        .progress {
+            background: #247b91;
+        }
+
+        .complete {
+            background: #173d68;
+        }
+
+        .invoice {
+            background: #21865b;
+        }
+
+        .empty {
+            background: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 12px;
+            color: #718096;
+        }
+
+        @media(max-width: 650px) {
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="navbar">
+        <h2>ServiceFlow</h2>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+
+    <div class="dashboard">
+
+        <div class="welcome">
+            <h1>Hello, {{ session['name'] }} 👋</h1>
+            <p>Manage customer repair requests from one place.</p>
+        </div>
+
+        <div class="summary">
+
+            <div class="summary-card">
+                <p>Total Requests</p>
+                <h2>{{ requests_list|length }}</h2>
+            </div>
+
+            <div class="summary-card">
+                <p>Pending Requests</p>
+                <h2>{{ requests_list|selectattr('status', 'equalto', 'Pending')|list|length }}</h2>
+            </div>
+
+            <div class="summary-card">
+                <p>Completed Requests</p>
+                <h2>{{ requests_list|selectattr('status', 'equalto', 'Completed')|list|length }}</h2>
+            </div>
+
+        </div>
+
+        <h2>Customer Service Requests</h2>
+        <p style="color:#718096;">
+            View and manage your assigned repair bookings.
+        </p>
+
+        {% if requests_list %}
+
+            {% for item in requests_list %}
+
+            <div class="request-card">
+
+                <div class="request-top">
+                    <h3>{{ item.service_category }}</h3>
+                    <span class="status">{{ item.status }}</span>
+                </div>
+
+                <div class="details">
+                    <strong>Request ID:</strong> #{{ item.request_id }}<br>
+                    <strong>Customer:</strong> {{ item.customer_name }}<br>
+                    <strong>Problem:</strong> {{ item.problem }}<br>
+                    <strong>Address:</strong> {{ item.address }}<br>
+                    <strong>Preferred Date:</strong> {{ item.preferred_date }}
+                </div>
+
+                <div class="actions">
+
+                    {% if item.status == 'Pending' %}
+
+                        <a class="accept"
+                           href="{{ url_for('update_request', request_id=item.request_id, status='Accepted') }}">
+                           Accept
+                        </a>
+
+                        <a class="reject"
+                           href="{{ url_for('update_request', request_id=item.request_id, status='Rejected') }}">
+                           Reject
+                        </a>
+
+                    {% elif item.status == 'Accepted' %}
+
+                        <a class="progress"
+                           href="{{ url_for('update_request', request_id=item.request_id, status='In Progress') }}">
+                           Start Repair
+                        </a>
+
+                    {% elif item.status == 'In Progress' %}
+
+                        <a class="complete"
+                           href="{{ url_for('update_request', request_id=item.request_id, status='Completed') }}">
+                           Mark Completed
+                        </a>
+
+                    {% elif item.status == 'Completed' %}
+
+                        {% if item.invoice_id %}
+
+                            <a class="invoice"
+                               href="{{ url_for('view_invoice', request_id=item.request_id) }}">
+                               View Invoice
+                            </a>
+
+                        {% else %}
+
+                            <a class="invoice"
+                               href="{{ url_for('generate_invoice', request_id=item.request_id) }}">
+                               Generate Invoice
+                            </a>
+
+                        {% endif %}
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty">
+                <h3>No service requests available</h3>
+                <p>Customer bookings will appear here.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</body>
+</html>
